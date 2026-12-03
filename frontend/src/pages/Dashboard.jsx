@@ -140,7 +140,11 @@ export default function Dashboard() {
 
     return (
         <div className="dashboard">
-            <aside className={`dash-sidebar ${mobileMenu ? "show" : ""}`}>
+            <aside
+                id="dashboard-navigation"
+                className={`dash-sidebar ${mobileMenu ? "show" : ""}`}
+                aria-label="Dashboard navigation"
+            >
                 <a href="/" className="dash-brand">
                     <span className="dash-brand-icon"><Leaf size={22} /></span>
                     <span>climo<span>safe.</span></span>
@@ -148,16 +152,16 @@ export default function Dashboard() {
 
                 <p className="sidebar-label">WORKSPACE</p>
 
-                <a href="#overview" className="side-link active">
+                <a href="#overview" className="side-link active" onClick={() => setMobileMenu(false)}>
                     <Activity size={19} /> Overview
                 </a>
-                <a href="#climate" className="side-link">
+                <a href="#climate" className="side-link" onClick={() => setMobileMenu(false)}>
                     <Thermometer size={19} /> Climate Monitor
                 </a>
-                <a href="#air-quality" className="side-link">
+                <a href="#air-quality" className="side-link" onClick={() => setMobileMenu(false)}>
                     <Wind size={19} /> Air Quality
                 </a>
-                <a href="#forecast" className="side-link">
+                <a href="#forecast" className="side-link" onClick={() => setMobileMenu(false)}>
                     <Globe2 size={19} /> Weather Forecast
                 </a>
 
@@ -179,6 +183,8 @@ export default function Dashboard() {
                             className="dash-menu"
                             onClick={() => setMobileMenu(!mobileMenu)}
                             aria-label="Toggle menu"
+                            aria-expanded={mobileMenu}
+                            aria-controls="dashboard-navigation"
                         >
                             {mobileMenu ? <X /> : <Menu />}
                         </button>

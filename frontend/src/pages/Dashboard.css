@@ -594,6 +594,15 @@
     .dash-header {
         align-items: flex-start;
         flex-direction: column;
+        gap: 16px;
+    }
+
+    .dash-header-left {
+        width: 100%;
+    }
+
+    .dash-header h1 {
+        font-size: 20px;
     }
 
     .city-search {
