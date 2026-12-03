@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     Search, Wind, Droplets, Thermometer,
     Activity, Leaf, RefreshCw, MapPin,
@@ -41,14 +41,25 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [mobileMenu, setMobileMenu] = useState(false);
+    const requestController = useRef(null);
 
     async function fetchData(selectedCity) {
+        const normalizedCity = selectedCity.trim();
+        if (!normalizedCity) {
+            setError("Enter a city name to search");
+            return;
+        }
+
+        requestController.current?.abort();
+        const controller = new AbortController();
+        requestController.current = controller;
         setLoading(true);
         setError("");
 
         try {
             const response = await fetch(
-                `${API}/api/dashboard?city=${encodeURIComponent(selectedCity)}`
+                `${API}/api/dashboard?city=${encodeURIComponent(normalizedCity)}`,
+                { signal: controller.signal }
             );
 
             const result = await response.json();
@@ -61,14 +72,18 @@ export default function Dashboard() {
             setCity(result.location.name);
             setSearch(result.location.name);
         } catch (err) {
+            if (err.name === "AbortError") return;
             setError(err.message);
         } finally {
-            setLoading(false);
+            if (!controller.signal.aborted) {
+                setLoading(false);
+            }
         }
     }
 
     useEffect(() => {
         fetchData("Lahore");
+        return () => requestController.current?.abort();
     }, []);
 
     const weather = data?.weather;
@@ -173,13 +188,18 @@ export default function Dashboard() {
                         </div>
                     </div>
 
-                    <form className="city-search" onSubmit={handleSearch}>
+                     <form
+                         className="city-search"
+                         onSubmit={handleSearch}
+                         aria-busy={loading}
+                     >
                         <MapPin size={17} />
                         <input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search city..."
                             aria-label="Search city"
+                            maxLength={80}
                         />
                         <button type="submit" aria-label="Search">
                             <Search size={17} />
@@ -197,6 +217,7 @@ export default function Dashboard() {
                         className="refresh-button"
                         onClick={() => fetchData(city)}
                         disabled={loading}
+                        aria-label={`Refresh data for ${city}`}
                     >
                         <RefreshCw size={16} className={loading ? "spin" : ""} />
                         Refresh data
@@ -204,7 +225,7 @@ export default function Dashboard() {
                 </section>
 
                 {error && (
-                    <div className="dash-error">
+                    <div className="dash-error" role="alert">
                         {error}. Check your internet connection and try another city.
                     </div>
                 )}
